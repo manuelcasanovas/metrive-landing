@@ -2,17 +2,11 @@ export function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="border-t border-slate-200 py-9 text-slate-600 text-[0.9rem]">
-      <div className="w-full max-w-[1120px] mx-auto px-6 flex items-center justify-between flex-wrap gap-4">
+    <footer className="border-t border-slate-200 py-8 text-sm text-slate-500">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6">
+        <span className="font-semibold tracking-[0.12em] text-slate-800">METRIVE</span>
+        <span>Alimentos balanceados · Industria argentina</span>
         <span>© {year} Metrive. Todos los derechos reservados.</span>
-        <div className="flex gap-5">
-          <a href="#caracteristicas" className="hover:text-slate-900 transition-colors">
-            Características
-          </a>
-          <a href="#empezar" className="hover:text-slate-900 transition-colors">
-            Contacto
-          </a>
-        </div>
       </div>
     </footer>
   )

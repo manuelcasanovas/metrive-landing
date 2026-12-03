@@ -3,9 +3,33 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    background: #fff;
   }
 
   body {
     @apply bg-white text-slate-900 antialiased leading-relaxed;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  ::selection {
+    color: #fff;
+    background: #f97316;
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    border: 1px solid #e5e7eb;
+    background: #fff;
+  }
+
+  .text-balance {
+    text-wrap: balance;
   }
 }
