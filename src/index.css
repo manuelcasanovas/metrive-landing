@@ -3,11 +3,11 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background: #fff;
+    background: #FAF7F2;
   }
 
   body {
-    @apply bg-white text-slate-900 antialiased leading-relaxed;
+    @apply bg-[#FAF7F2] text-[#18181B] antialiased leading-relaxed;
     font-family: 'Inter', sans-serif;
   }
 
