@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { MapPin, Mail, Phone, Truck, Factory } from 'lucide-react'
 import { HomeHero } from '../components/HomeHero'
 import { PawprintTrail } from '../components/PawprintTrail'
-import { ProductShowcase3D } from '../components/ProductShowcase3D'
+import { BrandShowcase } from '../components/BrandShowcase'
 
 export function HomePage() {
   const trailZoneRef = useRef<HTMLDivElement>(null)
@@ -38,8 +38,8 @@ export function HomePage() {
         </section>
       </div>
 
-      {/* #marcas — 3D Product Showcase immediately below Quiénes somos */}
-      <ProductShowcase3D />
+      {/* #marcas — brand lineup that scrolls into a product detail view */}
+      <BrandShowcase />
 
       {/* #donde-estamos */}
       <section id="donde-estamos" className="scroll-mt-24 px-6 py-20 sm:px-10 sm:py-28">
