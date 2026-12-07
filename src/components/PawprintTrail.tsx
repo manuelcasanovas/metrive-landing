@@ -1,5 +1,5 @@
-import { type RefObject } from 'react'
-import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion'
 
 interface PawStepConfig {
   index: number
@@ -13,13 +13,25 @@ interface PawStepConfig {
   start: number
 }
 
-const TOTAL_PAWS = 16
+const TOTAL_PAWS = 14
 
+/** `ltr`: enters on the left and exits right. `rtl`: walks back from right to left. */
+export type TrailDirection = 'ltr' | 'rtl'
+
+/** Lateral distance between left and right paws, in px */
+const GAIT_PX = 14
+
+/**
+ * Horizontal wave (x %, y % of the trail band), entering left and exiting right.
+ * The band holds no content, so the paws never cover any text.
+ */
 const WAYPOINTS: Array<[number, number]> = [
-  [12, 43], // Starts below "que alimentan tus ganancias" on left side of Hero
-  [30, 62], // Diagonal down into Hero -> Quiénes somos transition
-  [68, 67], // Gentle horizontal curve above "QUIÉNES SOMOS" toward center-right
-  [103, 94], // Curves diagonally down to exit off bottom-right edge at Quiénes somos
+  [-4, 40],
+  [18, 62],
+  [40, 38],
+  [62, 64],
+  [84, 40],
+  [104, 58],
 ]
 
 function catmullRom(p0: number, p1: number, p2: number, p3: number, t: number): number {
@@ -52,28 +64,51 @@ function getSCurvePoint(u: number): { x: number; y: number } {
   }
 }
 
-const PAW_STEPS: PawStepConfig[] = Array.from({ length: TOTAL_PAWS }, (_, index) => {
-  const t = index / (TOTAL_PAWS - 1)
-  const pt = getSCurvePoint(t)
-  const nextPt = getSCurvePoint(Math.min(t + 0.02, 1))
-  const dx = nextPt.x - pt.x
-  const dy = nextPt.y - pt.y
-  const tangentDeg = (Math.atan2(dy * 1.15, dx) * 180) / Math.PI
-
-  const isLeftPaw = index % 2 === 0
-  const gaitPerp = isLeftPaw ? -1.3 : 1.3
-  const rad = (tangentDeg * Math.PI) / 180
-  const xPercent = pt.x - Math.sin(rad) * gaitPerp
-  const yPercent = pt.y + Math.cos(rad) * gaitPerp
-
-  return {
-    index,
-    xPercent,
-    yPercent,
-    rotateDeg: 90 + tangentDeg + (isLeftPaw ? -6 : 6),
-    start: t * 0.56,
+/** Builds the steps for a band of the given pixel size, so angles stay true at any aspect ratio. */
+function buildPawSteps(width: number, height: number, direction: TrailDirection): PawStepConfig[] {
+  // Right-to-left mirrors the wave horizontally; the tangent (and so each paw's heading) follows.
+  const pointAt = (u: number) => {
+    const p = getSCurvePoint(u)
+    return direction === 'rtl' ? { x: 100 - p.x, y: p.y } : p
   }
-})
+  return Array.from({ length: TOTAL_PAWS }, (_, index) => {
+    const t = index / (TOTAL_PAWS - 1)
+    const pt = pointAt(t)
+    const nextPt = pointAt(Math.min(t + 0.02, 1))
+    const dxPx = ((nextPt.x - pt.x) / 100) * width
+    const dyPx = ((nextPt.y - pt.y) / 100) * height
+    const rad = Math.atan2(dyPx, dxPx)
+    const tangentDeg = (rad * 180) / Math.PI
+
+    const isLeftPaw = index % 2 === 0
+    const gait = isLeftPaw ? -GAIT_PX : GAIT_PX
+    const xPercent = pt.x - ((Math.sin(rad) * gait) / width) * 100
+    const yPercent = pt.y + ((Math.cos(rad) * gait) / height) * 100
+
+    return {
+      index,
+      xPercent,
+      yPercent,
+      rotateDeg: 90 + tangentDeg + (isLeftPaw ? -6 : 6),
+      start: 0.15 + t * 0.45,
+    }
+  })
+}
+
+function useElementSize(ref: RefObject<HTMLElement | null>) {
+  const [size, setSize] = useState({ width: 1200, height: 200 })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      if (width && height) setSize({ width, height })
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref])
+  return size
+}
 
 function DogPawSvg({ className }: { className?: string }) {
   return (
@@ -95,12 +130,12 @@ function PawPrintItem({
   scrollYProgress: MotionValue<number>
 }) {
   const enter = step.start
-  const peak = Math.min(enter + 0.05, 0.92)
-  const holdEnd = Math.min(enter + 0.2, 0.96)
-  const exit = Math.min(enter + 0.36, 1)
+  const peak = enter + 0.03
+  const holdEnd = enter + 0.1
+  const exit = enter + 0.22
 
-  const opacity = useTransform(scrollYProgress, [enter, peak, holdEnd, exit], [0, 0.92, 0.92, 0])
-  const scale = useTransform(scrollYProgress, [enter, peak], [0.65, 1])
+  const opacity = useTransform(scrollYProgress, [enter, peak, holdEnd, exit], [0, 0.9, 0.9, 0])
+  const scale = useTransform(scrollYProgress, [enter, peak], [0.6, 1])
 
   return (
     <motion.div
@@ -110,25 +145,43 @@ function PawPrintItem({
         rotate: step.rotateDeg,
         opacity,
         scale,
+        willChange: 'transform, opacity',
       }}
-      className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-[#1C1917] drop-shadow-[0_1px_6px_rgba(255,255,255,0.6)]"
+      className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-carbon drop-shadow-[0_1px_6px_rgba(255,255,255,0.6)]"
     >
       <DogPawSvg className="h-10 w-10 sm:h-12 sm:w-12" />
     </motion.div>
   )
 }
 
-export function PawprintTrail({ targetRef }: { targetRef: RefObject<HTMLDivElement | null> }) {
+/**
+ * A content-free band that a paw trail walks across while it scrolls through the viewport.
+ * Place it between sections; it reserves its own space so no text is ever covered.
+ */
+export function PawprintTrail({
+  className = '',
+  direction = 'ltr',
+}: {
+  className?: string
+  direction?: TrailDirection
+}) {
+  const bandRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+  const { width, height } = useElementSize(bandRef)
+  const steps = useMemo(() => buildPawSteps(width, height, direction), [width, height, direction])
   const { scrollYProgress } = useScroll({
-    target: targetRef,
-    offset: ['start start', 'end center'],
+    target: bandRef,
+    offset: ['start end', 'end start'],
   })
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
-      {PAW_STEPS.map((step) => (
-        <PawPrintItem key={step.index} step={step} scrollYProgress={scrollYProgress} />
-      ))}
+    <div
+      ref={bandRef}
+      aria-hidden="true"
+      className={`pointer-events-none relative h-36 overflow-x-clip sm:h-44 ${className}`}
+    >
+      {!reduceMotion &&
+        steps.map((step) => <PawPrintItem key={step.index} step={step} scrollYProgress={scrollYProgress} />)}
     </div>
   )
 }

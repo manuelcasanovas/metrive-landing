@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+@theme {
+  --color-hueso: #FAF7F2;
+  --color-crema: #F3EDE2;
+  --color-carbon: #1C1917;
+  --color-carbon-soft: #44403C;
+  --color-metrive: #F97316;
+  --color-metrive-ink: #C2410C;
+  --font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -7,7 +17,7 @@
   }
 
   body {
-    @apply bg-[#FAF7F2] text-[#18181B] antialiased leading-relaxed;
+    @apply bg-hueso text-carbon antialiased leading-relaxed;
     font-family: 'Inter', sans-serif;
   }
 
@@ -20,6 +30,37 @@
   ::selection {
     color: #fff;
     background: #f97316;
+  }
+
+  :focus-visible {
+    outline: 2px solid #EA580C;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@keyframes accordion-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

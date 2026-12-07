@@ -16,8 +16,12 @@ export interface ProductHotspot {
   align: 'left' | 'right'
 }
 
+export type PetBrandLine = 'sabrositos' | 'criadores' | 'sabrofood'
+
 export interface ProductBrand {
   id: ProductBrandId
+  brand: PetBrandLine
+  stage: string
   name: string
   subtitle: string
   category: string
@@ -36,6 +40,8 @@ const RIGHT_BOTTOM = 'right-[2%] bottom-[16%] lg:right-[5%]'
 export const PRODUCT_BRANDS: ProductBrand[] = [
   {
     id: 'sabrositos-adultos-mix',
+    brand: 'sabrositos',
+    stage: 'Perros adultos',
     name: 'Sabrositos Mix Adultos',
     subtitle: 'Sabor carne, pollo y cerdo',
     category: 'Perros Adultos · Metrive',
@@ -79,6 +85,8 @@ export const PRODUCT_BRANDS: ProductBrand[] = [
   },
   {
     id: 'sabrositos-cachorros',
+    brand: 'sabrositos',
+    stage: 'Cachorros',
     name: 'Sabrositos Cachorros',
     subtitle: 'Carne, cereales y vegetales',
     category: 'Crecimiento Saludable · Metrive',
@@ -122,6 +130,8 @@ export const PRODUCT_BRANDS: ProductBrand[] = [
   },
   {
     id: 'sabrositos-mordida-pequena',
+    brand: 'sabrositos',
+    stage: 'Adultos · mordida pequeña',
     name: 'Sabrositos Mordida Pequeña',
     subtitle: 'Carnes y cereales seleccionados',
     category: 'Perros Adultos · Metrive',
@@ -165,6 +175,8 @@ export const PRODUCT_BRANDS: ProductBrand[] = [
   },
   {
     id: 'criadores',
+    brand: 'criadores',
+    stage: 'Perros adultos',
     name: 'Criadores',
     subtitle: 'Nutrición profesional para perros adultos',
     category: 'Línea Criadores · Metrive',
@@ -208,6 +220,8 @@ export const PRODUCT_BRANDS: ProductBrand[] = [
   },
   {
     id: 'sabrofood',
+    brand: 'sabrofood',
+    stage: 'Perros adultos',
     name: 'Sabro Food',
     subtitle: 'Perros sabor carne · Alimento completo',
     category: 'Nutrición Clásica · Metrive',

@@ -1,20 +1,26 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ChevronDown } from 'lucide-react'
 
 const ROTATING_WORDS = ['ovinos', 'mascotas', 'vacunos', 'aves', 'porcinos'] as const
 
 function RotatingWordPill() {
   const [index, setIndex] = useState(0)
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
+    if (reduceMotion) return
     const interval = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % ROTATING_WORDS.length)
     }, 2200)
     return () => window.clearInterval(interval)
-  }, [])
+  }, [reduceMotion])
 
   return (
-    <span className="relative inline-flex items-center justify-center overflow-hidden rounded-md bg-[#F97316] px-2.5 py-0.5 align-baseline shadow-sm">
+    <span
+      aria-live="off"
+      className="relative inline-flex items-center justify-center overflow-hidden rounded-md bg-metrive px-2.5 py-0.5 align-baseline shadow-sm"
+    >
       <AnimatePresence mode="wait">
         <motion.span
           key={ROTATING_WORDS[index]}
@@ -35,49 +41,52 @@ export function HomeHero() {
   return (
     <section
       id="inicio"
-      className="relative flex min-h-screen w-full flex-col justify-center overflow-hidden bg-[#FAF7F2]"
+      aria-labelledby="hero-title"
+      className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-hueso"
     >
-      {/* Crisp background wallpaper */}
+      {/* Hero image: right half on desktop, full-bleed behind content on mobile */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/productos/hero_wallpaper.avif')" }}
+        className="pointer-events-none absolute inset-y-0 right-0 w-full bg-cover bg-center bg-no-repeat md:w-[55%]"
+        style={{ backgroundImage: "url('/productos/hero_image.webp')" }}
+      >
+        {/* Fade the image's left edge into the page background */}
+        <div className="absolute inset-y-0 left-0 hidden w-1/2 bg-gradient-to-r from-hueso via-hueso/60 to-transparent md:block" />
+        {/* Mobile: stronger wash so the logo stays readable */}
+        <div className="absolute inset-0 bg-hueso/75 md:hidden" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-hueso"
       />
 
-      {/* Soft luminous white veil over the wallpaper */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-white/25"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/40 via-[#FAF7F2]/15 to-[#FAF7F2]"
-      />
-      {/* Subtle left contrast gradient so white text stays crisp */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/35 via-black/10 to-transparent"
-      />
-
-      {/* Left-aligned Hero Content */}
-      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6 pb-20 pt-28 sm:px-10">
-        <div className="max-w-[760px] text-left">
-          <h1
-            style={{ fontFamily: "'Outfit', 'Plus Jakarta Sans', sans-serif" }}
-            className="text-6xl font-black tracking-[-0.04em] text-[#F97316] drop-shadow-[0_4px_18px_rgba(0,0,0,0.28)] sm:text-7xl lg:text-[92px]"
-          >
-            Metrive
+      {/* Left-aligned hero content */}
+      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6 pb-24 pt-32 sm:px-10">
+        <div className="mr-auto max-w-[560px] text-left">
+          <h1 id="hero-title">
+            <img
+              src="/metrive_logo.png"
+              alt="Metrive"
+              width={470}
+              height={105}
+              className="h-auto w-[280px] sm:w-[380px] lg:w-[460px]"
+            />
           </h1>
 
-          <div className="mt-4 text-2xl font-semibold leading-snug text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.48)] md:text-4xl">
-            <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span>Alimentos para</span>
-              <RotatingWordPill />
-            </p>
-            <p className="mt-1">que alimentan tus ganancias</p>
-          </div>
+          <p className="mt-6 flex flex-wrap items-center justify-start gap-x-2 gap-y-1 text-lg font-medium text-carbon-soft md:text-2xl">
+            <span>Nutrición de alto rendimiento para</span>
+            <RotatingWordPill />
+          </p>
         </div>
       </div>
+
+      <a
+        href="#nosotros"
+        className="absolute bottom-8 left-1/2 z-10 flex min-h-11 -translate-x-1/2 flex-col items-center justify-center gap-1 px-3 text-xs font-medium uppercase tracking-[0.2em] text-carbon-soft"
+      >
+        Descubrí más
+        <ChevronDown className="h-4 w-4 animate-bounce text-metrive" aria-hidden="true" />
+      </a>
     </section>
   )
 }

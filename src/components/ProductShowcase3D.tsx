@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import {
   AnimatePresence,
   motion,
@@ -9,7 +9,7 @@ import {
   useTransform,
 } from 'framer-motion'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
-import { PRODUCT_BRANDS, type ProductBrandId } from '../data/productos'
+import { PRODUCT_BRANDS, type PetBrandLine, type ProductBrandId } from '../data/productos'
 import { SpotlightCard } from './SpotlightCard'
 
 type SlotIndex = -2 | -1 | 0 | 1 | 2
@@ -34,6 +34,20 @@ const SLOT_CONFIG: Record<
   2: { x: 400, scale: 0.46, rotateY: -38, z: -150, opacity: 0.62, zIndex: 10 },
 }
 
+const DESKTOP_QUERY = '(min-width: 768px)'
+
+/** md+ gets the sticky scrollytelling; below it the showcase is a plain swipeable carousel. */
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia(DESKTOP_QUERY).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP_QUERY)
+    const onChange = () => setIsDesktop(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return isDesktop
+}
+
 const EXTENDED_SLIDE_VARIANTS = {
   enter: (dir: number) => ({
     x: dir > 0 ? 80 : -80,
@@ -49,11 +63,23 @@ const EXTENDED_SLIDE_VARIANTS = {
   }),
 }
 
-export function ProductShowcase3D() {
+export function ProductShowcase3D({
+  id = 'catalogo-3d',
+  initialBrand,
+}: {
+  id?: string
+  /** Start on the first product of this brand (e.g. arriving from the home marquee). */
+  initialBrand?: PetBrandLine
+}) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const [activeId, setActiveId] = useState<ProductBrandId>('sabrositos-cachorros')
+  const [activeId, setActiveId] = useState<ProductBrandId>(
+    () => PRODUCT_BRANDS.find((p) => p.brand === initialBrand)?.id ?? 'sabrositos-cachorros',
+  )
   const [direction, setDirection] = useState<number>(1)
-  const [isExtendedView, setIsExtendedView] = useState(false)
+  const [scrollExtended, setIsExtendedView] = useState(false)
+  const isDesktop = useIsDesktop()
+  // Mobile: no scroll stage, always show the single-bag view with its spec cards
+  const isExtendedView = !isDesktop || scrollExtended
 
   const activeIndex = PRODUCT_BRANDS.findIndex((b) => b.id === activeId)
   const activeBrand = PRODUCT_BRANDS[activeIndex] ?? PRODUCT_BRANDS[0]
@@ -66,7 +92,7 @@ export function ProductShowcase3D() {
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     const nextExtended = latest >= 0.28
-    if (nextExtended !== isExtendedView) {
+    if (nextExtended !== scrollExtended) {
       setIsExtendedView(nextExtended)
     }
   })
@@ -135,12 +161,12 @@ export function ProductShowcase3D() {
 
   return (
     <section
-      id="marcas"
+      id={id}
       ref={containerRef}
       aria-label="Catálogo interactivo 3D de alimentos balanceados Metrive"
-      className="relative h-[250vh] text-[#18181B]"
+      className="relative scroll-mt-20 text-carbon md:h-[250vh]"
     >
-      <div className="sticky top-0 flex h-screen w-full flex-col items-center justify-center gap-4 overflow-x-clip px-4 pb-6 pt-20 sm:gap-6 sm:px-8">
+      <div className="relative flex w-full flex-col items-center justify-center gap-4 overflow-x-clip px-4 py-10 sm:gap-6 sm:px-8 md:sticky md:top-0 md:h-screen md:pb-6 md:pt-20">
         {/* Masked container so the Metrive orange glow fades 100% seamlessly top & bottom */}
         <div
           aria-hidden="true"
@@ -163,7 +189,7 @@ export function ProductShowcase3D() {
           type="button"
           onClick={() => handleStep(-1)}
           aria-label="Marca anterior"
-          className="absolute left-4 top-1/2 z-50 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-stone-200/80 bg-white/70 text-stone-600 shadow-sm backdrop-blur-md transition-all hover:bg-white hover:text-orange-600 md:left-8"
+          className="absolute left-2 top-1/2 z-50 flex h-11 w-11 -translate-y-1/2 sm:left-4 md:h-10 md:w-10 cursor-pointer items-center justify-center rounded-full border border-stone-200/80 bg-white/70 text-stone-600 shadow-sm backdrop-blur-md transition-all hover:bg-white hover:text-orange-600 md:left-8"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -172,15 +198,14 @@ export function ProductShowcase3D() {
           type="button"
           onClick={() => handleStep(1)}
           aria-label="Siguiente marca"
-          className="absolute right-4 top-1/2 z-50 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-stone-200/80 bg-white/70 text-stone-600 shadow-sm backdrop-blur-md transition-all hover:bg-white hover:text-orange-600 md:right-8"
+          className="absolute right-2 top-1/2 z-50 flex h-11 w-11 -translate-y-1/2 sm:right-4 md:h-10 md:w-10 cursor-pointer items-center justify-center rounded-full border border-stone-200/80 bg-white/70 text-stone-600 shadow-sm backdrop-blur-md transition-all hover:bg-white hover:text-orange-600 md:right-8"
         >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>
 
         {/* Clean Top Editorial Header */}
         <div className="relative z-20 mx-auto flex w-full max-w-[960px] flex-col items-center text-center">
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-stone-200/90 bg-white/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#57534E] sm:text-[11px]">
-            <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
+          <div className="mb-2 inline-flex items-center rounded-full border border-stone-200/90 bg-white/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-carbon-soft sm:text-[11px]">
             {activeBrand.category}
           </div>
 
@@ -192,10 +217,10 @@ export function ProductShowcase3D() {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.24, ease: 'easeOut' }}
             >
-              <h1 className="text-balance text-3xl font-extrabold tracking-[-0.035em] text-[#18181B] sm:text-4xl lg:text-[44px]">
+              <h2 className="text-balance text-3xl font-extrabold tracking-[-0.035em] text-carbon sm:text-4xl lg:text-[44px]">
                 {activeBrand.name}
-              </h1>
-              <p className="mt-1 text-sm font-medium text-[#57534E] sm:text-base">
+              </h2>
+              <p className="mt-1 text-sm font-medium text-carbon-soft sm:text-base">
                 {activeBrand.subtitle}
               </p>
             </motion.div>
@@ -329,13 +354,20 @@ export function ProductShowcase3D() {
                 exit="exit"
                 transition={{ duration: 0.36, ease: 'easeInOut' }}
                 style={{ transformStyle: 'preserve-3d' }}
-                className="relative flex h-full w-full items-center justify-center"
+                className="relative flex h-full w-full touch-pan-y items-center justify-center"
+                // Mobile: swipe the bag left/right to change product
+                drag={isDesktop ? false : 'x'}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.35}
+                onDragEnd={(_, info) => {
+                  if (Math.abs(info.offset.x) > 60) handleStep(info.offset.x < 0 ? 1 : -1)
+                }}
               >
                 {/* Center zoomed bag with cursor 3D tilt & gentle float */}
                 <motion.div
                   style={{
-                    y: centerScrollY,
-                    scale: centerScrollScale,
+                    y: isDesktop ? centerScrollY : 0,
+                    scale: isDesktop ? centerScrollScale : 1,
                     transformStyle: 'preserve-3d',
                   }}
                   className="relative z-30 flex flex-col items-center justify-center"
@@ -363,7 +395,7 @@ export function ProductShowcase3D() {
                     />
                     <motion.div
                       aria-hidden="true"
-                      style={{ scale: centerShadowScale }}
+                      style={{ scale: isDesktop ? centerShadowScale : 1 }}
                       className="pointer-events-none -mt-2 h-4 w-[66%] rounded-full bg-stone-900/15 blur-xl"
                     />
                   </motion.div>
@@ -382,21 +414,13 @@ export function ProductShowcase3D() {
                       className={`pointer-events-auto absolute w-[210px] lg:w-[240px] ${hotspot.positionClass}`}
                     >
                       <SpotlightCard className="px-4 py-3.5">
-                        <div
-                          className={`mb-1.5 flex items-center gap-2 ${
-                            hotspot.align === 'right' ? 'flex-row-reverse justify-end' : ''
-                          }`}
-                        >
-                          <span className="h-2 w-2 shrink-0 rounded-full bg-orange-500" />
-                          <span className="h-px w-4 shrink-0 bg-orange-500/50" />
-                          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#EA580C]">
-                            {hotspot.label}
-                          </span>
-                        </div>
-                        <p className="text-xl font-extrabold tracking-tight text-[#18181B]">
+                        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#EA580C]">
+                          {hotspot.label}
+                        </p>
+                        <p className="text-xl font-extrabold tracking-tight text-carbon">
                           {hotspot.metric}
                         </p>
-                        <p className="mt-1 text-xs leading-snug text-[#57534E]">{hotspot.detail}</p>
+                        <p className="mt-1 text-xs leading-snug text-carbon-soft">{hotspot.detail}</p>
                       </SpotlightCard>
                     </motion.div>
                   ))}
@@ -410,16 +434,13 @@ export function ProductShowcase3D() {
         <div className="relative z-20 grid w-full max-w-[460px] grid-cols-2 gap-2.5 md:hidden">
           {activeBrand.hotspots.map((hotspot) => (
             <SpotlightCard key={hotspot.id} className="p-3 text-left">
-              <div className="mb-1 flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
-                <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-[#EA580C]">
-                  {hotspot.label}
-                </span>
-              </div>
-              <p className="text-base font-extrabold leading-tight text-[#18181B]">
+              <p className="mb-1 truncate text-[10px] font-semibold uppercase tracking-wider text-[#EA580C]">
+                {hotspot.label}
+              </p>
+              <p className="text-base font-extrabold leading-tight text-carbon">
                 {hotspot.metric}
               </p>
-              <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#57534E]">
+              <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-carbon-soft">
                 {hotspot.detail}
               </p>
             </SpotlightCard>
@@ -429,7 +450,7 @@ export function ProductShowcase3D() {
         {/* Subtle Scroll Cue */}
         <motion.div
           style={{ opacity: scrollHintOpacity }}
-          className="relative z-20 hidden items-center gap-1.5 text-xs font-medium tracking-wide text-[#57534E] sm:flex"
+          className="relative z-20 hidden items-center gap-1.5 text-xs font-medium tracking-wide text-carbon-soft md:flex"
         >
           <span>Hacé clic en otro envase o deslizá para ver la fórmula</span>
           <ChevronDown className="h-3.5 w-3.5 animate-bounce text-orange-500" aria-hidden="true" />
