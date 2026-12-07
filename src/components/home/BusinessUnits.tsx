@@ -59,8 +59,9 @@ const UNITS: PhotoAccordionItem[] = [
             </li>
           ))}
         </ul>
-        <Link to="/marcas?marca=balanceados" className={cta}>
-          Ver líneas de balanceados
+        {/* The balanceados lines no longer have a catalog page: route the enquiry to the contact form */}
+        <Link to="/#contacto" className={cta}>
+          Consultar por balanceados
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>

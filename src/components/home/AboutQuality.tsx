@@ -40,7 +40,7 @@ export function AboutQuality() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-center"
-        style={{ backgroundImage: "url('/Metrive-06.jpg')" }}
+        style={{ backgroundImage: "url('/Metrive-06.webp')" }}
       />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-hueso/80" />
       <div

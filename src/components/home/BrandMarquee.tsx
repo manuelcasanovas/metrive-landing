@@ -2,19 +2,23 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useAnimationFrame, useMotionValue, useReducedMotion } from 'framer-motion'
 
-export type BrandSlug = 'sabrositos' | 'criadores' | 'sabrofood' | 'balanceados'
+export type BrandSlug = 'sabrositos' | 'criadores' | 'sabrofood' | 'hanko' | 'balanceados'
 
 interface Brand {
   slug: BrandSlug
   name: string
   logo: string
-  /** Visible artwork inside the 600×400 PNG canvas (the rest is transparent padding). */
+  /** Visible artwork inside the PNG canvas (the rest is transparent padding). */
   art: { w: number; h: number }
   /** Rendered height of the full PNG, tuned per logo so they read at a similar visual weight. */
   imgH: number
+  /** PNG canvas size; defaults to 600×400 */
+  canvas?: { w: number; h: number }
+  /** Artwork centre offset from the canvas centre, in source px, when it isn't centred */
+  shiftY?: number
 }
 
-const LOGO_CANVAS_H = 400
+const DEFAULT_CANVAS = { w: 600, h: 400 }
 
 const BRANDS: Brand[] = [
   {
@@ -39,6 +43,15 @@ const BRANDS: Brand[] = [
     imgH: 120,
   },
   {
+    slug: 'hanko',
+    name: 'Hanko',
+    logo: '/productos/logo_hanko.png',
+    art: { w: 1557, h: 444 },
+    imgH: 122,
+    canvas: { w: 2048, h: 1115 },
+    shiftY: 28,
+  },
+  {
     slug: 'balanceados',
     name: 'Alimentos Balanceados Metrive',
     logo: '/logo-metrive-alimentos-balanceados.png',
@@ -54,12 +67,22 @@ const SPEED_PX_PER_S = 48
 /** How fast the ribbon eases to a stop / back to speed (higher = snappier). */
 const EASE_RATE = 6
 
-function BrandItem({ slug, name, logo, art, imgH, hidden }: Brand & { hidden?: boolean }) {
-  const scale = imgH / LOGO_CANVAS_H
+function BrandItem({
+  slug,
+  name,
+  logo,
+  art,
+  imgH,
+  canvas = DEFAULT_CANVAS,
+  shiftY = 0,
+  hidden,
+}: Brand & { hidden?: boolean }) {
+  const scale = imgH / canvas.h
   return (
     <li className="flex shrink-0 items-center">
       <Link
-        to={`/marcas?marca=${slug}`}
+        // Balanceados Metrive isn't on the /marcas wall: its lines are in the Unidades section
+        to={slug === 'balanceados' ? '/#unidades' : `/marcas?marca=${slug}`}
         aria-hidden={hidden || undefined}
         tabIndex={hidden ? -1 : undefined}
         aria-label={hidden ? undefined : `Ver productos de ${name}`}
@@ -73,12 +96,12 @@ function BrandItem({ slug, name, logo, art, imgH, hidden }: Brand & { hidden?: b
           <img
             src={logo}
             alt={hidden ? '' : name}
-            width={600}
-            height={400}
+            width={canvas.w}
+            height={canvas.h}
             loading="lazy"
             draggable={false}
             className="max-w-none"
-            style={{ height: imgH, width: 'auto' }}
+            style={{ height: imgH, width: 'auto', transform: shiftY ? `translateY(${-shiftY * scale}px)` : undefined }}
           />
         </span>
       </Link>

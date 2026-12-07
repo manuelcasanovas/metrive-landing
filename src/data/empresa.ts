@@ -25,9 +25,10 @@ export const CONSUMER_LINE = {
   href: 'tel:08002221093',
 }
 
-function mapsUrl(query: string) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
+function mapsUrl(lat: number, lng: number) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
 }
+
 
 export interface Plant {
   id: string
@@ -37,6 +38,7 @@ export interface Plant {
   city: string
   phone: { label: string; href: string }
   mapsUrl: string
+  coords: { lat: number; lng: number }
 }
 
 export const PLANTS: Plant[] = [
@@ -47,7 +49,8 @@ export const PLANTS: Plant[] = [
     address: 'Avda. Antártida Argentina 325',
     city: 'Salto (CP 2741), Buenos Aires',
     phone: { label: '+54 9 2474 431007', href: 'tel:+5492474431007' },
-    mapsUrl: mapsUrl('Avda. Antártida Argentina 325, Salto, Buenos Aires, Argentina'),
+    mapsUrl: mapsUrl(-34.3068, -60.245),
+    coords: { lat: -34.3068, lng: -60.245 }, // OSM: "Metrive" sobre Av. Antártida Argentina
   },
   {
     id: 'ruta-31',
@@ -62,7 +65,8 @@ export const PLANTS: Plant[] = [
     address: 'Ruta 31 y 191',
     city: 'Salto (CP 2741), Buenos Aires',
     phone: { label: '+54 9 2474 430780', href: 'tel:+5492474430780' },
-    mapsUrl: mapsUrl('Ruta 31 y Ruta 191, Salto, Buenos Aires, Argentina'),
+    mapsUrl: mapsUrl(-34.3212, -60.2408),
+    coords: { lat: -34.3212, lng: -60.2408 }, // OSM: "Metrive S.A." junto a la rotonda Ruta 31 / 191
   },
 ]
 

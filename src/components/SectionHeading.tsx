@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 interface SectionHeadingProps {
-  eyebrow: string
+  eyebrow?: string
   title: ReactNode
   description?: ReactNode
   id?: string
@@ -27,13 +27,15 @@ export function SectionHeading({
   const dark = tone === 'dark'
   return (
     <div className={centered ? 'mx-auto max-w-[720px] text-center' : 'max-w-[720px]'}>
-      <span className={`inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] ${dark ? 'text-orange-300' : 'text-metrive-ink'}`}>
-        {dot && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-metrive" />}
-        {eyebrow}
-      </span>
+      {eyebrow && (
+        <span className={`inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] ${dark ? 'text-orange-300' : 'text-metrive-ink'}`}>
+          {dot && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-metrive" />}
+          {eyebrow}
+        </span>
+      )}
       <Tag
         id={id}
-        className={`mt-3 text-balance font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl ${
+        className={`${eyebrow ? 'mt-3' : ''} text-balance font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl ${
           dark ? 'text-white' : 'text-carbon'
         }`}
       >

@@ -7,7 +7,7 @@ const NAV = [
   { label: 'Nosotros', to: '/#nosotros' },
   { label: 'Unidades de negocio', to: '/#unidades' },
   { label: 'Historia', to: '/#historia' },
-  { label: 'Plantas', to: '/#plantas' },
+  { label: 'Ubicación', to: '/#ubicacion' },
   { label: 'Contacto', to: '/#contacto' },
 ]
 
@@ -15,7 +15,9 @@ const BRANDS = [
   { label: 'Sabrositos', to: '/marcas?marca=sabrositos' },
   { label: 'Criadores', to: '/marcas?marca=criadores' },
   { label: 'Sabrofood', to: '/marcas?marca=sabrofood' },
-  { label: 'Balanceados Metrive', to: '/marcas?marca=balanceados' },
+  { label: 'Hanko', to: '/marcas?marca=hanko' },
+  // Not a pet brand on the /marcas wall: its lines live in the Unidades section
+  { label: 'Balanceados Metrive', to: '/#unidades' },
 ]
 
 // Below md each link gets a 44 px tap row; the list spacing then comes from the row height

@@ -1,9 +1,12 @@
+import type { WallArt, WallBrand } from '../components/ui/brand-wall'
+
 export type ProductBrandId =
   | 'sabrositos-adultos-mix'
   | 'sabrositos-cachorros'
   | 'sabrositos-mordida-pequena'
   | 'criadores'
   | 'sabrofood'
+  | 'hanko'
 
 export interface ProductHotspot {
   id: string
@@ -16,13 +19,15 @@ export interface ProductHotspot {
   align: 'left' | 'right'
 }
 
-export type PetBrandLine = 'sabrositos' | 'criadores' | 'sabrofood'
+export type PetBrandLine = 'sabrositos' | 'criadores' | 'sabrofood' | 'hanko'
 
 export interface ProductBrand {
   id: ProductBrandId
   brand: PetBrandLine
   stage: string
   name: string
+  /** Shorter title used on the brand wall, where one product stands for the whole brand */
+  showcaseName?: string
   subtitle: string
   category: string
   image: string
@@ -88,6 +93,7 @@ export const PRODUCT_BRANDS: ProductBrand[] = [
     brand: 'sabrositos',
     stage: 'Cachorros',
     name: 'Sabrositos Cachorros',
+    showcaseName: 'Sabrositos',
     subtitle: 'Carne, cereales y vegetales',
     category: 'Crecimiento Saludable · Metrive',
     image: '/productos/sabrositos2.webp',
@@ -263,4 +269,81 @@ export const PRODUCT_BRANDS: ProductBrand[] = [
       },
     ],
   },
+  // TODO: Hanko figures are placeholders until the real product sheet is available.
+  {
+    id: 'hanko',
+    brand: 'hanko',
+    stage: 'Perros adultos',
+    name: 'Hanko',
+    subtitle: 'Alimento natural sin colorantes',
+    category: 'Línea Natural · Metrive',
+    image: '/productos/hanko_paquete.png',
+    imageAlt: 'Bolsa de alimento natural para perros Hanko sabor carne y pollo',
+    glowHex: '#F97316',
+    hotspots: [
+      {
+        id: 'hk-natural',
+        label: 'Ingredientes',
+        metric: '100% natural',
+        detail: 'Sin colorantes ni saborizantes artificiales.',
+        positionClass: LEFT_TOP,
+        align: 'left',
+      },
+      {
+        id: 'hk-presentacion',
+        label: 'Presentación',
+        metric: '15 kg',
+        detail: 'Bolsa con cierre para conservar la frescura.',
+        positionClass: LEFT_BOTTOM,
+        align: 'left',
+      },
+      {
+        id: 'hk-proteina',
+        label: 'Proteína bruta',
+        metric: '24%',
+        detail: 'Carnes seleccionadas como primer ingrediente.',
+        positionClass: RIGHT_TOP,
+        align: 'right',
+      },
+      {
+        id: 'hk-digestion',
+        label: 'Digestión',
+        metric: 'Prebióticos',
+        detail: 'Fibras naturales para una digestión liviana.',
+        positionClass: RIGHT_BOTTOM,
+        align: 'right',
+      },
+    ],
+  },
 ]
+
+/** One product per brand on the /marcas brand wall, in wall order. */
+const WALL_PRODUCT_IDS: ProductBrandId[] = ['sabrositos-cachorros', 'criadores', 'sabrofood', 'hanko']
+
+const BRAND_CLAIMS: Record<PetBrandLine, string> = {
+  sabrositos: 'Nutrición equilibrada y sabor para perros y gatos.',
+  criadores: 'Para los que más saben de perros.',
+  sabrofood: 'Nutrición completa y rendidora para todos los días.',
+  hanko: 'Alimento natural, sin colorantes.',
+}
+
+/** Visible artwork box of each bag image (source px), measured on the transparent canvas. */
+const BAG_ART: Record<PetBrandLine, WallArt> = {
+  sabrositos: { x: 220, y: 45, w: 572, h: 904, W: 1000, H: 1000 },
+  criadores: { x: 86, y: 27, w: 351, h: 444, W: 500, H: 500 },
+  sabrofood: { x: 100, y: 44, w: 300, h: 409, W: 500, H: 500 },
+  hanko: { x: 446, y: 428, w: 953, h: 1503, W: 1792, H: 2400 },
+}
+
+export const BRAND_WALL: WallBrand[] = WALL_PRODUCT_IDS.map((id) => {
+  const p = PRODUCT_BRANDS.find((x) => x.id === id)!
+  return {
+    id: p.brand,
+    name: p.showcaseName ?? p.name,
+    claim: BRAND_CLAIMS[p.brand],
+    image: p.image,
+    imageAlt: p.imageAlt,
+    art: BAG_ART[p.brand],
+    specs: p.hotspots.map(({ label, metric, detail }) => ({ label, metric, detail })),
+  }
+})

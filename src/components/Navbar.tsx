@@ -13,11 +13,11 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'nosotros', label: 'Nosotros' },
   { id: 'unidades', label: 'Unidades' },
   { id: 'historia', label: 'Historia' },
-  { id: 'plantas', label: 'Plantas' },
+  { id: 'ubicacion', label: 'Ubicación' },
   { id: 'contacto', label: 'Contacto' },
 ]
 
-const SECTION_ORDER = ['nosotros', 'unidades', 'historia', 'plantas', 'contacto'] as const
+const SECTION_ORDER = ['nosotros', 'unidades', 'historia', 'ubicacion', 'contacto'] as const
 
 // After a nav click the scroll-spy is paused until the smooth scroll finishes.
 const HAS_SCROLLEND = typeof window !== 'undefined' && 'onscrollend' in window
