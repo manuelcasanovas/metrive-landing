@@ -277,7 +277,7 @@ export const PRODUCT_BRANDS: ProductBrand[] = [
     name: 'Hanko',
     subtitle: 'Alimento natural sin colorantes',
     category: 'Línea Natural · Metrive',
-    image: '/productos/hanko_paquete.png',
+    image: '/productos/hanko_paquete.webp',
     imageAlt: 'Bolsa de alimento natural para perros Hanko sabor carne y pollo',
     glowHex: '#F97316',
     hotspots: [

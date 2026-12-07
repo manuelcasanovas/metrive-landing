@@ -133,7 +133,7 @@ export default function BrandWall({
   brands,
   initialId,
   onSelect,
-  backgroundSrc = '/food_background.webp',
+  backgroundSrc = '/productos/marcas_background.webp',
   title = 'Nuestras marcas',
   hint = 'Tocá una marca para ver su detalle',
   height = 'max(620px, 100svh)',
