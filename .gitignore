@@ -1,3 +1,7 @@
 node_modules
 *.tsbuildinfo
 dist
+# Claude Code: personal permissions stay local
+.claude/settings.local.json
+# Skill sources installed by the skills CLI; the committed copies live in .claude/skills
+.agents/

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+public/
+*.webp
+*.png
+*.jpg
+*.jpeg
+*.avif
+package-lock.json
